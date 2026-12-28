@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星露谷小農夫：數感大豐收 v3.5</title>
+  <title>星露谷小農夫：數感大豐收 v3.6（16 款獨立動物模組）</title>
   <style>
     :root {
       --wood-dark:#5c3317; --wood-mid:#8d5524; --parchment:#fff3d6;
@@ -167,7 +167,7 @@
   <div class="modal-backdrop" id="shop-modal">
     <div class="wood-panel" style="width:min(740px,100%);">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">🏠 農舍動物商店（16 款 · 無限購買）</h2>
+        <h2 style="margin:0;">🏠 農舍動物商店（16 款 · 獨立模組）</h2>
         <button onclick="closeShop()">✕</button>
       </div>
       <p>金幣：<strong>🪙 <span id="shop-coins">0</span></strong>｜可重複購買同款或儲齊 16 款，全部會排隊跟住你！</p>
@@ -235,7 +235,7 @@ window.addEventListener('error', e => {
   el.innerHTML = '<h3>⚠️ 遊戲載入發生錯誤</h3><p>' + (e.message || e) + '</p>';
 });
 
-const STORAGE_KEY = 'stardew_p4_math_v35';
+const STORAGE_KEY = 'stardew_p4_math_v36';
 const PET_CATALOG = [
   { id: 'sheep_white', name: '🐑 小白羊', price: 60, desc: '圓潤羊毛，最鍾意跟住農夫散步' },
   { id: 'sheep_black', name: '🖤 黑面羊', price: 75, desc: '黑面配白毛，行山路好搶眼' },
@@ -297,7 +297,6 @@ const QUESTIONS = [
   { id: 'NB-01', tod: 'night', level: 5, type: 'LCM＋時間', q: '深夜煙花 15 分鐘、燈塔 20 分鐘，21:00 同起後下次同現是？', opts: ['21:35', '21:45', '22:00', '22:15'], ans: 2, hint: 'LCM(15,20)=60m。', explain: '22:00' }
 ];
 
-// Compact map with hill paths
 const STATIONS = [
   { level: 1, title: '第 1 關：農夫市集', short: '第1關 市集', pos: [-13, 0, -9], color: 0xf4a261, npc: '阿明', role: '市集老闆', hair: '#4a2c18', shirt: '#e76f51', hat: '#e9c46a', style: 'merchant', lines: { morning: '早晨呀小農夫！行完山路過嚟，幫我計清楚種子賬目啦。', evening: '黃昏收市前最忙！幫我盤點番茄同蘋果賬目。', night: '星光夜市開檔喇！烤粟米同暖茶幫我算準找續。' } },
   { level: 2, title: '第 2 關：村口巴士站', short: '第2關 巴士站', pos: [13, 0, -9], color: 0x4ea8de, npc: '陳伯', role: '站長', hair: '#e9ecef', shirt: '#2b6cb0', hat: '#1d3557', style: 'elder', lines: { morning: '村口班車就嚟埋站，幫我算準平分禮盒同班次！', evening: '傍晚尾班車就到，對一對薯仔粟米分袋。', night: '夜班車燈火通明，曲奇糖果裝袋靠你計準！' } },
@@ -390,7 +389,6 @@ for (let i = 0; i < 8; i++) {
   clouds.push(cg); scene.add(cg);
 }
 
-// Compact hilly terrain (64x64)
 const grassTex = makeGrassTexture();
 const groundGeo = new THREE.PlaneGeometry(64, 64, 64, 64);
 groundGeo.rotateX(-Math.PI / 2);
@@ -444,44 +442,181 @@ for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
   m.position.set(-14.2 + c * 2.2, bedY + (isBerry ? 0.42 : 0.55), 7.8 + r * 2.2); scene.add(m);
 }
 
-// Sheep-style detailed models for all 16 pet types
-function createAnimalModel(type) {
-  const g = new THREE.Group(), legs = [];
-  const palette = {
-    sheep_white: [0xf6f4ee, 0x3b2f2f], sheep_black: [0xe9ecef, 0x212529], sheep_gold: [0xffd166, 0x5c3317],
-    cow_spot: [0xf8f9fa, 0x2b2d42], cow_dairy: [0xffffff, 0x1d3557], cow_brown: [0x9c6644, 0x3b2314],
-    pig_pink: [0xffb5c2, 0xff8fa3], pig_spot: [0xffccd5, 0x6c584c],
-    dog_shiba: [0xd9822b, 0xfff3d6], dog_corgi: [0xe09f3e, 0xffffff],
-    cat_calico: [0xf8f9fa, 0xe76f51], cat_ginger: [0xf4a261, 0xd97706],
-    rabbit: [0xf1faee, 0xffb5c2], duck: [0xffbe0b, 0xfb8500],
-    deer: [0xb07d62, 0xfff3d6], fox: [0xe76f51, 0xfff3d6]
-  };
-  const [bodyCol, faceCol] = palette[type] || [0xf6f4ee, 0x3b2f2f];
-  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.92 });
-  const faceMat = new THREE.MeshStandardMaterial({ color: faceCol, roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.88, 14, 12), bodyMat);
-  body.scale.set(1.22, 0.9, 0.94); body.position.y = 0.98; body.castShadow = true;
-  const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), bodyMat); puff1.position.set(-0.46, 1.34, 0.2);
-  const puff2 = puff1.clone(); puff2.position.set(0.38, 1.32, -0.2);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), faceMat);
-  head.scale.set(1.1, 0.95, 0.9); head.position.set(1.06, 1.08, 0);
-  const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 6), faceMat);
-  earL.rotation.z = type === 'rabbit' ? 0.1 : Math.PI / 2.4;
-  earL.position.set(0.96, type === 'rabbit' ? 1.56 : 1.3, 0.28);
-  const earR = earL.clone(); earR.position.z = -0.28;
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), bodyMat); tail.position.set(-1.05, 1.15, 0);
-  [[-0.5,0.38],[0.5,0.38],[-0.5,-0.38],[0.5,-0.38]].forEach(([lx, lz]) => {
-    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.65, 8), faceMat);
-    l.position.set(lx, 0.32, lz); g.add(l); legs.push(l);
+// 16 distinct animal builders (no shared sheep body!)
+function addLegs(g, mat, offsets, len, rad) {
+  const legs = [];
+  offsets.forEach(([lx, lz]) => {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 0.8, len, 8), mat);
+    l.position.set(lx, len / 2, lz); l.castShadow = true;
+    g.add(l); legs.push(l);
   });
-  g.add(body, puff1, puff2, head, earL, earR, tail);
-  g.userData.legs = legs; return g;
+  g.userData.legs = legs;
+}
+
+function buildSheep(woolHex, faceHex) {
+  const g = new THREE.Group();
+  const wool = new THREE.MeshStandardMaterial({ color: woolHex, roughness: 0.95 });
+  const face = new THREE.MeshStandardMaterial({ color: faceHex, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.88, 14, 12), wool); body.scale.set(1.2, 0.9, 0.95); body.position.y = 0.96; body.castShadow = true;
+  const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), wool); puff1.position.set(-0.45, 1.32, 0.2);
+  const puff2 = puff1.clone(); puff2.position.set(0.38, 1.3, -0.2);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), face); head.position.set(1.06, 1.06, 0);
+  const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.24, 4, 6), face); earL.rotation.z = Math.PI / 2.3; earL.position.set(0.98, 1.28, 0.3);
+  const earR = earL.clone(); earR.position.z = -0.3;
+  g.add(body, puff1, puff2, head, earL, earR);
+  addLegs(g, face, [[-0.48,0.36],[0.48,0.36],[-0.48,-0.36],[0.48,-0.36]], 0.62, 0.095);
+  return g;
+}
+
+function buildCow(bodyHex, spotHex) {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.72 });
+  const spotMat = new THREE.MeshStandardMaterial({ color: spotHex, roughness: 0.72 });
+  const snoutMat = new THREE.MeshStandardMaterial({ color: 0xf4a29e, roughness: 0.7 });
+  const hornMat = new THREE.MeshStandardMaterial({ color: 0xe9c46a, roughness: 0.4 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 1.28, 8, 12), bodyMat); torso.rotation.z = Math.PI / 2; torso.position.y = 1.15; torso.castShadow = true;
+  const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.45, 1.16), spotMat); s1.position.set(-0.25, 1.25, 0);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.62), bodyMat); neck.position.set(0.95, 1.42, 0);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.58, 0.64), bodyMat); head.position.set(1.28, 1.54, 0);
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.54), snoutMat); snout.position.set(1.62, 1.42, 0);
+  const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 6), hornMat); hornL.position.set(1.24, 1.96, 0.22);
+  const hornR = hornL.clone(); hornR.position.z = -0.22;
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.65, 6), bodyMat); tail.rotation.z = 0.5; tail.position.set(-1.32, 1.12, 0);
+  g.add(torso, s1, neck, head, snout, hornL, hornR, tail);
+  addLegs(g, bodyMat, [[-0.62,0.36],[0.62,0.36],[-0.62,-0.36],[0.62,-0.36]], 0.75, 0.11);
+  return g;
+}
+
+function buildPig(bodyHex, accentHex) {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.78 });
+  const snoutMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.7 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.76, 14, 12), bodyMat); body.scale.set(1.36, 0.92, 1.05); body.position.y = 0.82; body.castShadow = true;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), bodyMat); head.position.set(0.98, 0.92, 0);
+  const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.26, 12), snoutMat); snout.rotation.z = Math.PI / 2; snout.position.set(1.38, 0.88, 0);
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 5), snoutMat); earL.rotation.z = -0.5; earL.position.set(0.9, 1.3, 0.25);
+  const earR = earL.clone(); earR.position.z = -0.25;
+  const tail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 6, 10), snoutMat); tail.position.set(-1.12, 0.96, 0);
+  g.add(body, head, snout, earL, earR, tail);
+  addLegs(g, snoutMat, [[-0.48,0.34],[0.48,0.34],[-0.48,-0.34],[0.48,-0.34]], 0.45, 0.09);
+  return g;
+}
+
+function buildDog(furHex, creamHex, isCorgi) {
+  const g = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({ color: furHex, roughness: 0.75 });
+  const cream = new THREE.MeshStandardMaterial({ color: creamHex, roughness: 0.8 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, isCorgi ? 1.15 : 0.95, 8, 12), fur); torso.rotation.z = Math.PI / 2; torso.position.y = isCorgi ? 0.68 : 0.82; torso.castShadow = true;
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), cream); chest.position.set(0.55, isCorgi ? 0.7 : 0.84, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), fur); head.position.set(0.92, isCorgi ? 1.05 : 1.22, 0);
+  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.26), cream); muzzle.position.set(1.24, isCorgi ? 0.98 : 1.15, 0);
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), fur); earL.position.set(0.88, isCorgi ? 1.52 : 1.66, 0.22);
+  const earR = earL.clone(); earR.position.z = -0.22;
+  const tail = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.075, 6, 12), cream); tail.position.set(-0.85, isCorgi ? 0.95 : 1.15, 0);
+  g.add(torso, chest, head, muzzle, earL, earR, tail);
+  addLegs(g, cream, [[-0.45,0.28],[0.45,0.28],[-0.45,-0.28],[0.45,-0.28]], isCorgi ? 0.38 : 0.56, 0.085);
+  return g;
+}
+
+function buildCat(mainHex, accentHex) {
+  const g = new THREE.Group();
+  const mainMat = new THREE.MeshStandardMaterial({ color: mainHex, roughness: 0.75 });
+  const accMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.75 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.82, 8, 12), mainMat); body.rotation.z = Math.PI / 2; body.position.y = 0.74; body.castShadow = true;
+  const patch = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), accMat); patch.position.set(-0.1, 0.92, 0.14);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), mainMat); head.position.set(0.75, 1.1, 0);
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), accMat); earL.position.set(0.72, 1.48, 0.18);
+  const earR = earL.clone(); earR.position.z = -0.18;
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.95, 8), accMat); tail.rotation.z = 0.85; tail.position.set(-0.88, 1.05, 0);
+  g.add(body, patch, head, earL, earR, tail);
+  addLegs(g, mainMat, [[-0.36,0.22],[0.36,0.22],[-0.36,-0.22],[0.36,-0.22]], 0.5, 0.07);
+  return g;
+}
+
+function buildRabbit() {
+  const g = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({ color: 0xf1faee, roughness: 0.85 });
+  const pink = new THREE.MeshStandardMaterial({ color: 0xffb5c2, roughness: 0.75 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), fur); body.scale.set(1.25, 0.95, 0.95); body.position.y = 0.55; body.castShadow = true;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), fur); head.position.set(0.55, 0.85, 0);
+  const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.52, 4, 6), pink); earL.rotation.z = 0.35; earL.position.set(0.38, 1.15, 0.16);
+  const earR = earL.clone(); earR.position.z = -0.16;
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), fur); tail.position.set(-0.62, 0.62, 0);
+  g.add(body, head, earL, earR, tail);
+  addLegs(g, fur, [[-0.3,0.22],[0.35,0.22],[-0.3,-0.22],[0.35,-0.22]], 0.35, 0.075);
+  return g;
+}
+
+function buildDuck() {
+  const g = new THREE.Group();
+  const yellow = new THREE.MeshStandardMaterial({ color: 0xffbe0b, roughness: 0.7 });
+  const beakMat = new THREE.MeshStandardMaterial({ color: 0xfb8500, roughness: 0.6 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 12), yellow); body.scale.set(1.3, 0.85, 0.95); body.position.y = 0.56; body.castShadow = true;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), yellow); head.position.set(0.55, 1.02, 0);
+  const beak = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), beakMat); beak.position.set(0.88, 0.98, 0);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.12), yellow); wing.position.set(0, 0.66, 0.5);
+  g.add(body, head, beak, wing);
+  addLegs(g, beakMat, [[0.08,0.2],[0.08,-0.2]], 0.32, 0.055);
+  return g;
+}
+
+function buildDeer() {
+  const g = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({ color: 0xb07d62, roughness: 0.75 });
+  const cream = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.8 });
+  const antler = new THREE.MeshStandardMaterial({ color: 0xede0d4, roughness: 0.5 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.08, 8, 12), fur); body.rotation.z = Math.PI / 2; body.position.y = 1.05; body.castShadow = true;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.75, 8), fur); neck.rotation.z = -0.45; neck.position.set(0.75, 1.55, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), fur); head.position.set(1.05, 1.92, 0);
+  const hornL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.58, 6), antler); hornL.rotation.z = -0.25; hornL.position.set(0.98, 2.38, 0.18);
+  const hornR = hornL.clone(); hornR.position.z = -0.18;
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 6), cream); tail.rotation.z = 0.9; tail.position.set(-0.92, 1.22, 0);
+  g.add(body, neck, head, hornL, hornR, tail);
+  addLegs(g, fur, [[-0.58,0.28],[0.58,0.28],[-0.58,-0.28],[0.58,-0.28]], 0.82, 0.075);
+  return g;
+}
+
+function buildFox() {
+  const g = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({ color: 0xe76f51, roughness: 0.72 });
+  const cream = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.95, 8, 12), fur); body.rotation.z = Math.PI / 2; body.position.y = 0.78; body.castShadow = true;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), fur); head.position.set(0.85, 1.12, 0);
+  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 8), cream); snout.rotation.z = -Math.PI / 2; snout.position.set(1.26, 1.08, 0);
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 4), fur); earL.position.set(0.8, 1.56, 0.2);
+  const earR = earL.clone(); earR.position.z = -0.2;
+  const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.85, 6, 10), fur); tail.rotation.z = 1.1; tail.position.set(-1.02, 0.96, 0);
+  g.add(body, head, snout, earL, earR, tail);
+  addLegs(g, cream, [[-0.46,0.25],[0.46,0.25],[-0.46,-0.25],[0.46,-0.25]], 0.56, 0.075);
+  return g;
+}
+
+function createAnimalModel(type) {
+  switch (type) {
+    case 'sheep_white': return buildSheep(0xf6f4ee, 0x3b2f2f);
+    case 'sheep_black': return buildSheep(0xe9ecef, 0x212529);
+    case 'sheep_gold': return buildSheep(0xffd166, 0x5c3317);
+    case 'cow_spot': return buildCow(0xf8f9fa, 0x2b2d42);
+    case 'cow_dairy': return buildCow(0xffffff, 0x1d3557);
+    case 'cow_brown': return buildCow(0x9c6644, 0x3b2314);
+    case 'pig_pink': return buildPig(0xffb5c2, 0xff8fa3);
+    case 'pig_spot': return buildPig(0xffccd5, 0x6c584c);
+    case 'dog_shiba': return buildDog(0xd9822b, 0xfff3d6, false);
+    case 'dog_corgi': return buildDog(0xe09f3e, 0xffffff, true);
+    case 'cat_calico': return buildCat(0xf8f9fa, 0xe76f51);
+    case 'cat_ginger': return buildCat(0xf4a261, 0xd97706);
+    case 'rabbit': return buildRabbit();
+    case 'duck': return buildDuck();
+    case 'deer': return buildDeer();
+    case 'fox': return buildFox();
+    default: return buildSheep(0xf6f4ee, 0x3b2f2f);
+  }
 }
 
 const ambientAnimals = [
   { type: 'sheep_white', x: 11, z: 12 },
-  { type: 'sheep_gold', x: 14, z: 11 },
-  { type: 'cow_spot', x: 13, z: 7.5 }
+  { type: 'cow_spot', x: 13.5, z: 8.5 },
+  { type: 'deer', x: -16, z: 4 }
 ].map(cfg => {
   const m = createAnimalModel(cfg.type);
   m.position.set(cfg.x, getTerrainHeight(cfg.x, cfg.z), cfg.z);
@@ -548,7 +683,7 @@ const followerMeshes = [], trail = [];
 function rebuildFollowers() {
   followerMeshes.forEach(m => scene.remove(m)); followerMeshes.length = 0;
   state.ownedPets.forEach((t, i) => {
-    const m = createAnimalModel(t); m.scale.setScalar(0.72);
+    const m = createAnimalModel(t); m.scale.setScalar(0.74);
     const zPos = player.position.z - (i + 1) * 1.9;
     m.position.set(player.position.x, getTerrainHeight(player.position.x, zPos), zPos);
     scene.add(m); followerMeshes.push(m);
