@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星露谷小農夫：數感大豐收 v3.0（NPC 對話＋並排計算機）</title>
+  <title>星露谷小農夫：數感大豐收 v3.1</title>
   <style>
     :root {
       --wood-dark: #5c3317;
       --wood-mid: #8d5524;
-      --parchment: #f6d59b;
       --parchment-light: #fff3d6;
       --ink: #3b2314;
       --accent: #2d6a4f;
@@ -38,7 +37,6 @@
     }
     .station-label.done { border-color: #52b788; background: rgba(27, 67, 50, 0.94); }
 
-    /* Top HUD */
     .hud-top {
       position: fixed; top: 10px; left: 10px; right: 10px;
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
@@ -61,7 +59,6 @@
     button.gold { background: var(--gold); color: #fff; border-color: #8f6210; box-shadow: 0 3px 0 #8f6210; }
     button.active-mode { background: var(--wood-dark); color: #ffe599; }
 
-    /* Bottom controls */
     .hud-bottom {
       position: fixed; bottom: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-end;
@@ -84,7 +81,6 @@
       border-radius: 12px; font-size: 13px; font-weight: 700; text-align: right;
     }
 
-    /* Stardew-style Wood Dialogue Box (Bottom) */
     .dialogue-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.28);
       display: none; align-items: flex-end; justify-content: center;
@@ -110,7 +106,6 @@
       border-radius: 6px; padding: 3px 6px; font-weight: 800; font-size: 14px;
     }
 
-    /* Split Question + Right-side Calculator Stage (Never dimmed/covered!) */
     .stage-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 20, 0.35);
       display: none; align-items: center; justify-content: center;
@@ -121,9 +116,7 @@
       width: min(1060px, 100%); max-height: 90vh;
       display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 14px; align-items: start;
     }
-    @media (max-width: 820px) {
-      .stage-grid { grid-template-columns: 1fr; overflow-y: auto; }
-    }
+    @media (max-width: 820px) { .stage-grid { grid-template-columns: 1fr; overflow-y: auto; } }
     .wood-panel {
       background: var(--parchment-light); border: 5px solid var(--wood-dark); outline: 2px solid #c68b49;
       border-radius: 18px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
@@ -152,7 +145,6 @@
     }
     .feedback.show { display: block; }
 
-    /* Standalone Floating Tool Drawer (Always bright, above backdrop) */
     .tool-drawer {
       position: fixed; right: 14px; top: 76px; width: min(320px, calc(100vw - 28px));
       background: var(--parchment-light); border: 4px solid var(--wood-dark); border-radius: 16px;
@@ -170,7 +162,6 @@
     .frac-cell { height: 32px; border: 2px solid var(--wood-dark); border-radius: 6px; background: #fff; cursor: pointer; }
     .frac-cell.filled { background: #52b788; }
 
-    /* Summary Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 75;
@@ -202,7 +193,6 @@
     </div>
   </div>
 
-  <!-- Floating Calculator & Fraction Grid (Always crisp & undimmed) -->
   <div class="tool-drawer" id="tool-drawer">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong>🛠️ 計算機 & 分數格</strong>
@@ -229,13 +219,11 @@
       <div class="vehicle-row">
         <button id="v-walk" class="active-mode" onclick="setVehicle('walk')">🚶 行路</button>
         <button id="v-bike" onclick="setVehicle('bike')">🚲 單車</button>
-        <button id="v-tractor" onclick="setVehicle('tractor')">🚜 農夫車</button>
         <button class="primary" id="btn-interact" onclick="tryInteract()">💬 與 NPC 對話</button>
       </div>
     </div>
   </div>
 
-  <!-- Stardew-style NPC Dialogue Box -->
   <div class="dialogue-backdrop" id="dlg-backdrop">
     <div class="sdv-box">
       <div class="sdv-text-col">
@@ -252,7 +240,6 @@
     </div>
   </div>
 
-  <!-- Split Question + Right-side Calculator Panel -->
   <div class="stage-backdrop" id="q-stage">
     <div class="stage-grid">
       <div class="wood-panel">
@@ -295,7 +282,6 @@
     </div>
   </div>
 
-  <!-- Summary Modal -->
   <div class="modal-backdrop" id="sum-modal">
     <div class="wood-panel" style="width:min(620px,100%);">
       <h2 style="margin:0 0 8px;">🌾 農場成績結算</h2>
@@ -325,7 +311,7 @@
       el.innerHTML = `<h3>⚠️ 遊戲載入發生錯誤</h3><p>${e.message || e}</p>`;
     });
 
-    const STORAGE_KEY = 'stardew_p4_math_v3';
+    const STORAGE_KEY = 'stardew_p4_math_v31';
 
     const QUESTIONS = [
       { id:'L1-01', level:1, type:'四則運算', q:'農夫帶了 $100 去市集，買了 3 包每包 $18 的種子同 1 把 $25 的小鏟，還餘多少元？', opts:['$21','$43','$57','$75'], ans:0, hint:'先算 3×18 + 25，再用 100 減去。', explain:'100 - (3×18 + 25) = $21' },
@@ -345,46 +331,52 @@
 
     const STATIONS = [
       { level:1, title:'第 1 關：農夫市集', short:'第1關 市集', pos:[-22,0,-14], color:0xf4a261,
-        npc:'阿明', role:'市集老闆', hair:'#4a2c18', shirt:'#e76f51', hat:'#e9c46a',
+        npc:'阿明', role:'市集老闆', hair:'#4a2c18', shirt:'#e76f51', hat:'#e9c46a', style:'merchant',
         line:'早晨呀小農夫！今日啲種子同肥料好搶手，幫我計清楚賬目先出貨啦。' },
       { level:2, title:'第 2 關：村口巴士站', short:'第2關 巴士站', pos:[22,0,-14], color:0x4ea8de,
-        npc:'陳伯', role:'站長', hair:'#ced4da', shirt:'#2b6cb0', hat:'#1d3557',
+        npc:'陳伯', role:'站長', hair:'#e9ecef', shirt:'#2b6cb0', hat:'#1d3557', style:'elder',
         line:'村口班車就嚟埋站，你幫我算準平分禮盒同埋同班車時間，唔好搞錯呀！' },
       { level:3, title:'第 3 關：士多啤梨果田', short:'第3關 果田', pos:[-20,0,16], color:0xe63946,
-        npc:'小慧', role:'果園農婦', hair:'#5c2d91', shirt:'#52b788', hat:'#f4a261',
+        npc:'小慧', role:'果園農婦', hair:'#5c2d91', shirt:'#52b788', hat:'#f4a261', style:'bun',
         line:'士多啤梨熟晒喇！圍欄、收成分數同晾曬地都要靠你嘅數感先搞得掂。' },
       { level:4, title:'第 4 關：牧場牛棚', short:'第4關 牧場', pos:[20,0,16], color:0xffbe0b,
-        npc:'阿強', role:'牧場管家', hair:'#2b2d42', shirt:'#8d5524', hat:'#d4a373',
-        line:'牛牛同雞仔啱啱開餐，幫我對一對時間表同圍繩長度，準時收工！' },
+        npc:'阿強', role:'牧場管家', hair:'#2b2d42', shirt:'#8d5524', hat:'#d4a373', style:'vest',
+        line:'羊仔同牛牛啱啱開餐，幫我對一對時間表同圍繩長度，準時收工！' },
       { level:5, title:'Boss 關：豐收祭典', short:'Boss 祭典', pos:[0,0,0], color:0xc77dff,
-        npc:'長老', role:'祭典村長', hair:'#e9ecef', shirt:'#6a4c93', hat:'#ffd166',
+        npc:'長老', role:'祭典村長', hair:'#f8f9fa', shirt:'#6a4c93', hat:'#ffd166', style:'chief',
         line:'歡迎嚟到豐收祭典！只要解開噴泉同燈飾嘅同步密碼，全村就會亮起星光。' }
     ];
 
-    // Draw Stardew-style portrait on Canvas
     function drawPortrait(canvas, st) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#fde8bd'; ctx.fillRect(0, 0, w, h);
-      // Shirt
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = '#fde8bd'; ctx.fillRect(0,0,w,h);
       ctx.fillStyle = st.shirt;
       ctx.beginPath(); ctx.ellipse(w/2, h*0.92, w*0.36, h*0.24, 0, Math.PI, 0); ctx.fill();
-      // Face
+      if (st.style === 'merchant' || st.style === 'bun') {
+        ctx.fillStyle = '#fff3d6'; ctx.fillRect(w*0.35, h*0.72, w*0.3, h*0.25);
+      }
       ctx.fillStyle = '#ffd6ad';
       ctx.beginPath(); ctx.roundRect(w*0.27, h*0.28, w*0.46, h*0.46, 18); ctx.fill();
-      // Hair
       ctx.fillStyle = st.hair;
       ctx.beginPath(); ctx.arc(w*0.5, h*0.33, w*0.25, Math.PI, 0); ctx.fill();
-      // Hat
-      ctx.fillStyle = st.hat;
-      ctx.fillRect(w*0.18, h*0.22, w*0.64, h*0.07);
-      ctx.beginPath(); ctx.roundRect(w*0.31, h*0.1, w*0.38, h*0.15, 6); ctx.fill();
-      // Eyes & Smile
+      if (st.style === 'bun') {
+        ctx.beginPath(); ctx.arc(w*0.5, h*0.14, w*0.13, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle = st.hat;
+        ctx.fillRect(w*0.18, h*0.22, w*0.64, h*0.07);
+        ctx.beginPath(); ctx.roundRect(w*0.31, h*0.1, w*0.38, h*0.15, 6); ctx.fill();
+      }
       ctx.fillStyle = '#2b2118';
-      ctx.beginPath(); ctx.arc(w*0.4, h*0.49, 4.5, 0, Math.PI*2); ctx.arc(w*0.6, h*0.49, 4.5, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#6b3e26'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(w*0.5, h*0.58, 9, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w*0.4, h*0.49, 4.2, 0, Math.PI*2); ctx.arc(w*0.6, h*0.49, 4.2, 0, Math.PI*2); ctx.fill();
+      if (st.style === 'elder' || st.style === 'chief') {
+        ctx.fillStyle = '#f8f9fa';
+        ctx.beginPath(); ctx.arc(w*0.5, h*0.68, w*0.12, 0, Math.PI); ctx.fill();
+      } else {
+        ctx.strokeStyle = '#6b3e26'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w*0.5, h*0.58, 9, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+      }
     }
 
     const state = {
@@ -400,23 +392,16 @@
     }
     loadState();
 
-    // Textures & Scene
     function makeGrassTexture() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d'); ctx.fillStyle = '#5c9e47'; ctx.fillRect(0,0,512,512);
-      for (let i = 0; i < 6000; i++) {
-        ctx.fillStyle = i%3===0 ? 'rgba(130,195,90,0.38)' : 'rgba(55,110,42,0.32)';
-        ctx.fillRect(Math.random()*512, Math.random()*512, 3, 3);
-      }
+      for (let i=0;i<6000;i++){ ctx.fillStyle = i%3===0?'rgba(130,195,90,0.38)':'rgba(55,110,42,0.32)'; ctx.fillRect(Math.random()*512,Math.random()*512,3,3); }
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16,16); return t;
     }
     function makeDirtTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d'); ctx.fillStyle = '#c29b6c'; ctx.fillRect(0,0,256,256);
-      for (let i = 0; i < 2200; i++) {
-        ctx.fillStyle = i%2===0 ? 'rgba(160,120,75,0.4)' : 'rgba(220,190,145,0.35)';
-        ctx.fillRect(Math.random()*256, Math.random()*256, 3, 3);
-      }
+      for (let i=0;i<2200;i++){ ctx.fillStyle = i%2===0?'rgba(160,120,75,0.4)':'rgba(220,190,145,0.35)'; ctx.fillRect(Math.random()*256,Math.random()*256,3,3); }
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8,2); return t;
     }
     function makeSignTexture(text, bg) {
@@ -489,19 +474,116 @@
       const b=new THREE.Mesh(new THREE.SphereGeometry(0.35),lampMat); b.position.y=4.6; lp.add(p,b); lp.position.set(x,0,z); scene.add(lp);
     });
 
-    // Crops + Chickens + Cows
+    // Crops
     const bed = new THREE.Mesh(new THREE.BoxGeometry(11,0.25,11), new THREE.MeshStandardMaterial({color:0x6f4518})); bed.position.set(-20,0.12,16); scene.add(bed);
     for (let r=0;r<4;r++) for (let c=0;c<4;c++){
       const berry = r<2;
       const m = new THREE.Mesh(new THREE.SphereGeometry(berry?0.42:0.68,12,12), new THREE.MeshStandardMaterial({color:berry?0xe63946:0xf77f00}));
       m.position.set(-23.8+c*2.5, berry?0.45:0.62, 12.2+r*2.5); m.scale.y=berry?1:0.8; scene.add(m);
     }
-    const chickens=[];
-    for(let i=0;i<5;i++){ const c=new THREE.Group(); const b=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,10),new THREE.MeshStandardMaterial({color:0xffffff})); b.position.y=0.5; c.add(b); c.userData={baseX:15+(i%3)*2.2,baseZ:19+Math.floor(i/3)*2.2,phase:i*1.3}; chickens.push(c); scene.add(c); }
-    const cows=[];
-    for(let i=0;i<2;i++){ const cow=new THREE.Group(); const t=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.4,1.25),new THREE.MeshStandardMaterial({color:0xf8f9fa})); t.position.y=1.25; cow.add(t); cow.userData={baseX:18+i*4.5,baseZ:13.5,phase:i*2}; cows.push(cow); scene.add(cow); }
 
-    // Stations + 3D NPCs + Labels
+    // Detailed Sheep & Cows (no plain white boxes!)
+    function createSheep() {
+      const g = new THREE.Group();
+      const wool = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.95 });
+      const faceMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.8 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 12), wool);
+      body.scale.set(1.25, 0.92, 0.95); body.position.y = 1.05; body.castShadow = true;
+      const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), wool); puff1.position.set(-0.55, 1.45, 0.25);
+      const puff2 = puff1.clone(); puff2.position.set(0.45, 1.42, -0.2);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), faceMat);
+      head.scale.set(1.1, 0.95, 0.9); head.position.set(1.18, 1.15, 0);
+      const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.28, 4, 6), faceMat);
+      earL.rotation.z = Math.PI/2.4; earL.position.set(1.05, 1.38, 0.36);
+      const earR = earL.clone(); earR.position.z = -0.36;
+      const legs = [];
+      [[-0.55,0.42],[0.55,0.42],[-0.55,-0.42],[0.55,-0.42]].forEach(([lx,lz])=>{
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.72,8), faceMat);
+        leg.position.set(lx,0.36,lz); g.add(leg); legs.push(leg);
+      });
+      g.add(body,puff1,puff2,head,earL,earR);
+      g.userData.legs = legs;
+      return g;
+    }
+
+    function createCow() {
+      const g = new THREE.Group();
+      const white = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.7 });
+      const spotMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.7 });
+      const pink = new THREE.MeshStandardMaterial({ color: 0xf4a29e, roughness: 0.7 });
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 1.35, 8, 12), white);
+      torso.rotation.z = Math.PI/2; torso.position.y = 1.25; torso.castShadow = true;
+      const spot1 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), spotMat); spot1.position.set(-0.35, 1.48, 0.38);
+      const spot2 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 10), spotMat); spot2.position.set(0.32, 1.15, -0.45);
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.7), white); neck.position.set(1.05, 1.55, 0);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.72), white); head.position.set(1.42, 1.65, 0);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.35, 0.62), pink); snout.position.set(1.78, 1.52, 0);
+      const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 6), new THREE.MeshStandardMaterial({color:0xe9c46a})); hornL.position.set(1.38, 2.1, 0.25);
+      const hornR = hornL.clone(); hornR.position.z = -0.25;
+      const legs = [];
+      [[-0.72,0.44],[0.72,0.44],[-0.72,-0.44],[0.72,-0.44]].forEach(([lx,lz])=>{
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.1,0.88,8), white);
+        leg.position.set(lx,0.44,lz); g.add(leg); legs.push(leg);
+      });
+      g.add(torso,spot1,spot2,neck,head,snout,hornL,hornR);
+      g.userData.legs = legs;
+      return g;
+    }
+
+    const sheepList = [];
+    for (let i=0;i<4;i++){
+      const s = createSheep();
+      s.userData.baseX = 14 + (i%2)*4.5; s.userData.baseZ = 21 + Math.floor(i/2)*3.5; s.userData.phase = i*1.4;
+      s.position.set(s.userData.baseX, 0, s.userData.baseZ);
+      sheepList.push(s); scene.add(s);
+    }
+    const cows = [];
+    for (let i=0;i<2;i++){
+      const cow = createCow();
+      cow.userData.baseX = 16 + i*5.5; cow.userData.baseZ = 13.5; cow.userData.phase = i*2.1;
+      cow.position.set(cow.userData.baseX, 0, cow.userData.baseZ);
+      cows.push(cow); scene.add(cow);
+    }
+
+    // Distinct NPC Builder (different from player!)
+    function createNPCModel(st) {
+      const npc = new THREE.Group();
+      const skin = new THREE.MeshStandardMaterial({ color: 0xffd1a9 });
+      const shirt = new THREE.MeshStandardMaterial({ color: st.shirt });
+      const hat = new THREE.MeshStandardMaterial({ color: st.hat });
+      const hair = new THREE.MeshStandardMaterial({ color: st.hair });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 1.05, 12), shirt);
+      torso.position.y = 0.92; torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 14), skin);
+      head.position.y = 1.82;
+      npc.add(torso, head);
+
+      if (st.style === 'merchant') {
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.58), new THREE.MeshStandardMaterial({color:0xfff3d6}));
+        apron.position.set(0, 0.75, 0.08);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.1, 16), hat); brim.position.y = 2.16;
+        npc.add(apron, brim);
+      } else if (st.style === 'elder') {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.78), hat); cap.position.y = 2.24;
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 8), hair); beard.rotation.x = Math.PI; beard.position.set(0, 1.48, 0.28);
+        npc.add(cap, beard);
+      } else if (st.style === 'bun') {
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), hair); bun.position.set(0, 2.25, -0.15);
+        const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.72, 0.75, 12), new THREE.MeshStandardMaterial({color:0xf4a261})); skirt.position.y = 0.52;
+        npc.add(bun, skirt);
+      } else if (st.style === 'vest') {
+        const vest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.82, 0.62), hat); vest.position.y = 1.05;
+        const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.35, 12), hat); hatTop.position.y = 2.28;
+        npc.add(vest, hatTop);
+      } else {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.55, 8), hat); crown.position.y = 2.35;
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.6, 8), hair); beard.rotation.x = Math.PI; beard.position.set(0, 1.42, 0.28);
+        npc.add(crown, beard);
+      }
+      return npc;
+    }
+
     const labelsLayer = document.getElementById('labels-layer');
     const stationMeshes = STATIONS.map(st => {
       const g = new THREE.Group();
@@ -509,14 +591,9 @@
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,7.2,16,1,true), new THREE.MeshBasicMaterial({color:st.color,transparent:true,opacity:0.25,side:THREE.DoubleSide})); pillar.position.y=3.6;
       g.add(base,pillar); g.position.set(st.pos[0],0,st.pos[2]); scene.add(g);
 
-      // 3D NPC standing beside pillar
-      const npc = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36,0.75,6,10), new THREE.MeshStandardMaterial({color:st.shirt})); body.position.y=0.95;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.38,12,12), new THREE.MeshStandardMaterial({color:0xffd1a9})); head.position.y=1.85;
-      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.68,0.72,0.16,16), new THREE.MeshStandardMaterial({color:st.hat})); hat.position.y=2.2;
-      npc.add(body,head,hat); npc.position.set(st.pos[0]+2.4,0,st.pos[2]+0.5); scene.add(npc);
+      const npc = createNPCModel(st);
+      npc.position.set(st.pos[0]+2.4, 0, st.pos[2]+0.5); scene.add(npc);
 
-      // Signboard
       const sign = new THREE.Mesh(new THREE.BoxGeometry(4.4,1.2,0.18), new THREE.MeshStandardMaterial({map:makeSignTexture(st.npc, '#5c3317')}));
       sign.position.set(st.pos[0], 3.3, st.pos[2]-2.4); scene.add(sign);
 
@@ -525,15 +602,19 @@
       return { st, g, pillar, npc, label };
     });
 
-    // Player + Bike + Tractor
+    // Player + Bike (Tractor removed!)
     const player = new THREE.Group();
     const farmer = new THREE.Group();
-    const fHead = new THREE.Mesh(new THREE.SphereGeometry(0.42,14,14), new THREE.MeshStandardMaterial({color:0xffd1a9})); fHead.position.y=2.0;
-    const fHat = new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.9,0.12,20), new THREE.MeshStandardMaterial({color:0xe9c46a})); fHat.position.y=2.34;
+    const skinMat = new THREE.MeshStandardMaterial({color:0xffd1a9});
+    const fHead = new THREE.Mesh(new THREE.SphereGeometry(0.42,14,14), skinMat); fHead.position.y=2.0;
+    const fHat = new THREE.Mesh(new THREE.CylinderGeometry(0.88,0.92,0.12,20), new THREE.MeshStandardMaterial({color:0xe9c46a})); fHat.position.y=2.34;
     const fBody = new THREE.Mesh(new THREE.BoxGeometry(0.75,0.85,0.45), new THREE.MeshStandardMaterial({color:0xe63946})); fBody.position.y=1.22;
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.58,0.65,0.32), new THREE.MeshStandardMaterial({color:0x8d5524})); pack.position.set(0,1.25,-0.36);
+    const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1,0.52,4,8), skinMat); armL.position.set(-0.5,1.25,0);
+    const armR = armL.clone(); armR.position.x = 0.5;
     const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.55,6,8), new THREE.MeshStandardMaterial({color:0x1d3557})); legL.position.set(-0.22,0.45,0);
-    const legR = legL.clone(); legR.position.x=0.22;
-    farmer.add(fHead,fHat,fBody,legL,legR); player.add(farmer);
+    const legR = legL.clone(); legR.position.x = 0.22;
+    farmer.add(fHead,fHat,fBody,pack,armL,armR,legL,legR); player.add(farmer);
 
     const bikeGroup = new THREE.Group();
     const tireMat = new THREE.MeshStandardMaterial({color:0x222222});
@@ -541,11 +622,6 @@
     const wB = wF.clone(); wB.position.z=-0.85;
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.95,0.08,0.08), new THREE.MeshStandardMaterial({color:0xc0c7cf,metalness:0.8,roughness:0.25})); bar.position.set(0,1.32,0.78);
     bikeGroup.add(wF,wB,bar); bikeGroup.visible=false; player.add(bikeGroup);
-
-    const tractorGroup = new THREE.Group();
-    const tBody = new THREE.Mesh(new THREE.BoxGeometry(1.9,1.0,2.8), new THREE.MeshStandardMaterial({color:0x2d6a4f,metalness:0.35,roughness:0.45})); tBody.position.y=0.95;
-    const tRoof = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.15,1.5), new THREE.MeshStandardMaterial({color:0xe9c46a})); tRoof.position.set(0,2.55,-0.35);
-    tractorGroup.add(tBody,tRoof); tractorGroup.visible=false; player.add(tractorGroup);
 
     player.position.set(0,0,8); scene.add(player);
 
@@ -566,7 +642,13 @@
     joyWrap.addEventListener('pointerup', ()=>{ joyActive=false; joyVec={x:0,y:0}; joyKnob.style.transform='translate(0,0)'; });
     function updateJoy(e){ const r=joyWrap.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), maxR=36, len=Math.hypot(dx,dy)||1, cl=Math.min(len,maxR); joyKnob.style.transform=`translate(${(dx/len)*cl}px,${(dy/len)*cl}px)`; joyVec.x=(dx/len)*cl/maxR; joyVec.y=(dy/len)*cl/maxR; }
 
-    window.setVehicle = m => { state.vehicle=m; ['walk','bike','tractor'].forEach(k=>document.getElementById('v-'+k).classList.toggle('active-mode',k===m)); bikeGroup.visible=m==='bike'; tractorGroup.visible=m==='tractor'; farmer.position.y=m==='bike'?0.35:m==='tractor'?0.65:0; };
+    window.setVehicle = m => {
+      state.vehicle = m;
+      document.getElementById('v-walk').classList.toggle('active-mode', m==='walk');
+      document.getElementById('v-bike').classList.toggle('active-mode', m==='bike');
+      bikeGroup.visible = m==='bike';
+      farmer.position.y = m==='bike' ? 0.35 : 0;
+    };
     window.setTOD = m => { state.manualTOD=m; applyTOD(m==='morning'?0.18:m==='evening'?0.56:0.86); };
     function applyTOD(p){
       const a=p*Math.PI*2-Math.PI*0.15;
@@ -585,7 +667,6 @@
       return best;
     }
 
-    // NPC Dialogue -> Split Question Stage
     window.tryInteract = function(){
       const st = getNearestStation();
       if(!st){ alert('請先移動到任何一個 NPC 地標附近再對話！'); return; }
@@ -596,7 +677,6 @@
       document.getElementById('dlg-backdrop').classList.add('open');
     };
     window.closeDialogue = () => document.getElementById('dlg-backdrop').classList.remove('open');
-
     window.startStationQuestion = function(){
       closeDialogue();
       const st = state.currentStation;
@@ -651,11 +731,8 @@
     }
     window.closeQStage = () => document.getElementById('q-stage').classList.remove('open');
 
-    // Synced Calculator & Fraction Grid (Top drawer + Right side panel)
     let calcExpr = '0';
-    function syncCalcDisplays(){
-      ['calc-disp','calc-disp-side'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=calcExpr; });
-    }
+    function syncCalcDisplays(){ ['calc-disp','calc-disp-side'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=calcExpr; }); }
     function buildCalcGrid(targetId){
       const grid=document.getElementById(targetId);
       ['7','8','9','÷','4','5','6','×','1','2','3','-','C','0','=','+'].forEach(k=>{
@@ -682,7 +759,6 @@
     window.clearFracGrid = () => document.querySelectorAll('.frac-cell').forEach(c=>c.classList.remove('filled'));
     buildFracGrid(7);
 
-    // Summary / CSV / Screenshot / Reset
     window.openSummary = function(){
       const done=Object.values(state.records).filter(r=>r.correct).length;
       const stars=done>=13?'⭐⭐⭐⭐⭐':done>=10?'⭐⭐⭐⭐':done>=6?'⭐⭐⭐':'⭐⭐';
@@ -729,16 +805,26 @@
       if(keys['a']||keys['arrowleft']) mx-=1; if(keys['d']||keys['arrowright']) mx+=1;
       const len=Math.hypot(mx,mz);
       if(len>0.05){
-        const spd=state.vehicle==='tractor'?16:state.vehicle==='bike'?12:7.5;
+        const spd=state.vehicle==='bike'?12:7.5;
         const nx=mx/Math.max(1,len), nz=mz/Math.max(1,len);
         player.position.x=Math.max(-44,Math.min(44,player.position.x+nx*spd*dt));
         player.position.z=Math.max(-44,Math.min(44,player.position.z+nz*spd*dt));
         player.rotation.y=Math.atan2(nx,nz);
-        const sw=Math.sin(now*0.012)*0.55; legL.rotation.x=sw; legR.rotation.x=-sw;
-      } else legL.rotation.x=legR.rotation.x=0;
+        const sw=Math.sin(now*0.012)*0.55; legL.rotation.x=sw; legR.rotation.x=-sw; armL.rotation.x=-sw; armR.rotation.x=sw;
+      } else legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;
 
-      chickens.forEach(c=>{ const t=now*0.002+c.userData.phase; c.position.x=c.userData.baseX+Math.sin(t)*1.4; c.position.z=c.userData.baseZ+Math.cos(t*0.7)*0.8; });
-      cows.forEach(c=>{ const t=now*0.0008+c.userData.phase; c.position.x=c.userData.baseX+Math.sin(t)*1.6; });
+      sheepList.forEach(s=>{
+        const t=now*0.0014+s.userData.phase;
+        s.position.x=s.userData.baseX+Math.sin(t)*1.8;
+        s.position.z=s.userData.baseZ+Math.cos(t*0.6)*0.9;
+        s.rotation.y=Math.atan2(Math.cos(t)*1.8, -Math.sin(t*0.6)*0.54);
+        s.userData.legs.forEach((lg,i)=>{ lg.rotation.z=Math.sin(now*0.01+i)*0.25; });
+      });
+      cows.forEach(cow=>{
+        const t=now*0.0008+cow.userData.phase;
+        cow.position.x=cow.userData.baseX+Math.sin(t)*1.6;
+        cow.userData.legs.forEach((lg,i)=>{ lg.rotation.z=Math.sin(now*0.006+i)*0.18; });
+      });
       stationMeshes.forEach(({pillar},i)=>pillar.rotation.y+=dt*(0.8+i*0.12));
 
       const near=getNearestStation();
