@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星露谷小農夫：數感大豐收 v3.4</title>
+  <title>星露谷小農夫：數感大豐收 v3.5</title>
   <style>
     :root {
       --wood-dark:#5c3317; --wood-mid:#8d5524; --parchment:#fff3d6;
@@ -156,7 +156,7 @@
   <div class="hud-bottom">
     <div class="joy-wrap" id="joy-wrap"><div class="joy-knob" id="joy-knob"></div></div>
     <div class="vehicle-bar">
-      <div class="interact-hint" id="interact-hint">拖曳 360° 旋轉｜滾輪縮放｜行近 NPC 或農舍互動</div>
+      <div class="interact-hint" id="interact-hint">拖曳 360° 旋轉｜滾輪縮放｜行山路搵 NPC 或農舍買動物</div>
       <div class="vehicle-row">
         <button id="v-walk" class="active-mode" onclick="setVehicle('walk')">🚶 行路</button>
         <button id="v-bike" onclick="setVehicle('bike')">🚲 單車</button>
@@ -164,10 +164,65 @@
       </div>
     </div>
   </div>
-  <div class="modal-backdrop" id="shop-modal"><div class="wood-panel" style="width:min(640px,100%);"><div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">🏠 農舍動物商店</h2><button onclick="closeShop()">✕</button></div><p>金幣：<strong>🪙 <span id="shop-coins">0</span></strong>｜已買動物會排隊跟住你！</p><div class="shop-grid" id="shop-grid"></div></div></div>
-  <div class="dialogue-backdrop" id="dlg-backdrop"><div class="sdv-box"><div class="sdv-text-col"><div class="sdv-line" id="dlg-text"></div><div class="sdv-actions"><button onclick="closeDialogue()">稍後再傾</button><button class="primary" onclick="startStationQuestion()">📝 開始挑戰題目</button></div></div><div class="sdv-portrait-wrap"><canvas id="dlg-portrait" width="128" height="128"></canvas><div id="dlg-name" style="font-weight:800;margin-top:4px;">阿明</div></div></div></div>
-  <div class="stage-backdrop" id="q-stage"><div class="stage-grid"><div class="wood-panel"><div class="npc-mini-bar"><canvas id="q-portrait" width="54" height="54"></canvas><div style="flex:1;"><strong id="q-npc-title"></strong><div id="q-npc-quote" style="font-size:13px;"></div></div><button onclick="closeQStage()">返回</button></div><div class="q-text" id="q-text"></div><div class="options" id="q-options"></div><div class="feedback" id="q-feedback"></div><div style="text-align:right;margin-top:12px;"><button class="primary" id="q-next-btn" style="display:none;" onclick="closeQStage()">完成並收成</button></div></div><div class="wood-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>🧮 隨身計算機 & 分數格</strong><button onclick="clearFracGrid()">清除</button></div><div class="calc-display" id="calc-disp-side">0</div><div class="calc-grid" id="calc-grid-side"></div><div class="frac-controls"><strong style="font-size:12px;">等份：</strong><button onclick="buildFracGrid(4)">4</button><button onclick="buildFracGrid(6)">6</button><button onclick="buildFracGrid(7)">7</button><button onclick="buildFracGrid(8)">8</button></div><div class="frac-grid" id="frac-grid-side"></div></div></div></div>
-  <div class="modal-backdrop" id="sum-modal"><div class="wood-panel" style="width:min(620px,100%);"><h2 style="margin:0 0 8px;">🌾 農場成績結算</h2><div id="sum-content" style="line-height:1.8;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;"><button class="primary" onclick="retryWrongQuestions()">🔁 錯題重練</button><button class="gold" onclick="exportCSV()">📄 匯出 CSV</button><button onclick="exportScreenshot()">🖼️ 匯出截圖</button><button onclick="closeSummary()">關閉</button></div></div></div>
+  <div class="modal-backdrop" id="shop-modal">
+    <div class="wood-panel" style="width:min(740px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">🏠 農舍動物商店（16 款 · 無限購買）</h2>
+        <button onclick="closeShop()">✕</button>
+      </div>
+      <p>金幣：<strong>🪙 <span id="shop-coins">0</span></strong>｜可重複購買同款或儲齊 16 款，全部會排隊跟住你！</p>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+  <div class="dialogue-backdrop" id="dlg-backdrop">
+    <div class="sdv-box">
+      <div class="sdv-text-col">
+        <div class="sdv-line" id="dlg-text"></div>
+        <div class="sdv-actions">
+          <button onclick="closeDialogue()">稍後再傾</button>
+          <button class="primary" onclick="startStationQuestion()">📝 開始挑戰題目</button>
+        </div>
+      </div>
+      <div class="sdv-portrait-wrap">
+        <canvas id="dlg-portrait" width="128" height="128"></canvas>
+        <div id="dlg-name" style="font-weight:800;margin-top:4px;">阿明</div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-backdrop" id="q-stage">
+    <div class="stage-grid">
+      <div class="wood-panel">
+        <div class="npc-mini-bar">
+          <canvas id="q-portrait" width="54" height="54"></canvas>
+          <div style="flex:1;"><strong id="q-npc-title"></strong><div id="q-npc-quote" style="font-size:13px;"></div></div>
+          <button onclick="closeQStage()">返回</button>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="feedback" id="q-feedback"></div>
+        <div style="text-align:right;margin-top:12px;"><button class="primary" id="q-next-btn" style="display:none;" onclick="closeQStage()">完成並收成</button></div>
+      </div>
+      <div class="wood-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>🧮 隨身計算機 & 分數格</strong><button onclick="clearFracGrid()">清除</button></div>
+        <div class="calc-display" id="calc-disp-side">0</div>
+        <div class="calc-grid" id="calc-grid-side"></div>
+        <div class="frac-controls"><strong style="font-size:12px;">等份：</strong><button onclick="buildFracGrid(4)">4</button><button onclick="buildFracGrid(6)">6</button><button onclick="buildFracGrid(7)">7</button><button onclick="buildFracGrid(8)">8</button></div>
+        <div class="frac-grid" id="frac-grid-side"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="sum-modal">
+    <div class="wood-panel" style="width:min(620px,100%);">
+      <h2 style="margin:0 0 8px;">🌾 農場成績結算</h2>
+      <div id="sum-content" style="line-height:1.8;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="primary" onclick="retryWrongQuestions()">🔁 錯題重練</button>
+        <button class="gold" onclick="exportCSV()">📄 匯出 CSV</button>
+        <button onclick="exportScreenshot()">🖼️ 匯出截圖</button>
+        <button onclick="closeSummary()">關閉</button>
+      </div>
+    </div>
+  </div>
 
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
   <script type="module">
@@ -180,12 +235,24 @@ window.addEventListener('error', e => {
   el.innerHTML = '<h3>⚠️ 遊戲載入發生錯誤</h3><p>' + (e.message || e) + '</p>';
 });
 
-const STORAGE_KEY = 'stardew_p4_math_v34';
+const STORAGE_KEY = 'stardew_p4_math_v35';
 const PET_CATALOG = [
-  { id: 'sheep', name: '🐑 小白羊', price: 80, desc: '圓潤羊毛，最鍾意跟住農夫散步' },
-  { id: 'cow', name: '🐄 斑點小牛', price: 120, desc: '有牛角同粉紅鼻吻，好穩重' },
-  { id: 'pig', name: '🐷 粉紅小豬', price: 100, desc: '短鼻仔同捲尾，行路識搖身' },
-  { id: 'dog', name: '🐕 柴犬小狗', price: 140, desc: '豎耳捲尾，跑起上嚟最醒神' }
+  { id: 'sheep_white', name: '🐑 小白羊', price: 60, desc: '圓潤羊毛，最鍾意跟住農夫散步' },
+  { id: 'sheep_black', name: '🖤 黑面羊', price: 75, desc: '黑面配白毛，行山路好搶眼' },
+  { id: 'sheep_gold', name: '✨ 金毛羊', price: 110, desc: '暖金色羊毛，帶住行運氣爆棚' },
+  { id: 'cow_spot', name: '🐄 斑點小牛', price: 95, desc: '有牛角同粉紅鼻吻，好穩重' },
+  { id: 'cow_dairy', name: '🥛 奶牛BB', price: 105, desc: '黑白分明，行路識搖尾' },
+  { id: 'cow_brown', name: '🤎 棕毛小牛', price: 100, desc: '焦糖啡色毛皮，好溫馴' },
+  { id: 'pig_pink', name: '🐷 粉紅小豬', price: 70, desc: '短鼻仔同捲尾，行路識搖身' },
+  { id: 'pig_spot', name: '🐽 花斑小豬', price: 85, desc: '帶小斑點嘅貪食豬仔' },
+  { id: 'dog_shiba', name: '🐕 柴犬小狗', price: 115, desc: '豎耳捲尾，跑起上嚟最醒神' },
+  { id: 'dog_corgi', name: '🦊 哥基短腿', price: 120, desc: '短腿肥PatPat，跟隊最可愛' },
+  { id: 'cat_calico', name: '🐱 三花小貓', price: 90, desc: '三色花紋，靜靜跟住你' },
+  { id: 'cat_ginger', name: '🐈 橘貓肥仔', price: 95, desc: '大橘為重，行路一搖一擺' },
+  { id: 'rabbit', name: '🐇 垂耳小兔', price: 80, desc: '長耳仔，行起上嚟好輕快' },
+  { id: 'duck', name: '🦆 黃色小鴨', price: 65, desc: '扁嘴仔，最鍾意行近山路水潭' },
+  { id: 'deer', name: '🦌 山林小鹿', price: 140, desc: '有小鹿角，山徑上最優雅' },
+  { id: 'fox', name: '🦊 山坡狐狸', price: 150, desc: '蓬鬆尾巴，夜晚睇落特別醒目' }
 ];
 
 const QUESTIONS = [
@@ -230,15 +297,26 @@ const QUESTIONS = [
   { id: 'NB-01', tod: 'night', level: 5, type: 'LCM＋時間', q: '深夜煙花 15 分鐘、燈塔 20 分鐘，21:00 同起後下次同現是？', opts: ['21:35', '21:45', '22:00', '22:15'], ans: 2, hint: 'LCM(15,20)=60m。', explain: '22:00' }
 ];
 
+// Compact map with hill paths
 const STATIONS = [
-  { level: 1, title: '第 1 關：農夫市集', short: '第1關 市集', pos: [-22, 0, -14], color: 0xf4a261, npc: '阿明', role: '市集老闆', hair: '#4a2c18', shirt: '#e76f51', hat: '#e9c46a', style: 'merchant', lines: { morning: '早晨呀小農夫！幫我計清楚種子同肥料賬目啦。', evening: '黃昏收市前最忙！幫我盤點番茄同蘋果賬目。', night: '星光夜市開檔喇！烤粟米同暖茶幫我算準找續。' } },
-  { level: 2, title: '第 2 關：村口巴士站', short: '第2關 巴士站', pos: [22, 0, -14], color: 0x4ea8de, npc: '陳伯', role: '站長', hair: '#e9ecef', shirt: '#2b6cb0', hat: '#1d3557', style: 'elder', lines: { morning: '村口班車就嚟埋站，幫我算準平分禮盒同班次！', evening: '傍晚尾班車就到，對一對薯仔粟米分袋。', night: '夜班車燈火通明，曲奇糖果裝袋靠你計準！' } },
-  { level: 3, title: '第 3 關：士多啤梨果田', short: '第3關 果田', pos: [-20, 0, 16], color: 0xe63946, npc: '小慧', role: '果園農婦', hair: '#5c2d91', shirt: '#52b788', hat: '#f4a261', style: 'bun', lines: { morning: '士多啤梨熟晒喇！圍欄同收成分數靠你。', evening: '日落裝彩燈繩同淋水，幫我計埋剩幾多缸。', night: '夜露花喺月光下好靚，算埋夜光園周界。' } },
-  { level: 4, title: '第 4 關：牧場牛棚', short: '第4關 牧場', pos: [20, 0, 16], color: 0xffbe0b, npc: '阿強', role: '牧場管家', hair: '#2b2d42', shirt: '#8d5524', hat: '#d4a373', style: 'vest', lines: { morning: '羊仔同牛牛啱啱開餐，對一對時間表！', evening: '黃昏趕羊返棚要計準時間同新圍網。', night: '夜巡牧場要打醒精神，電線長度唔好錯。' } },
+  { level: 1, title: '第 1 關：農夫市集', short: '第1關 市集', pos: [-13, 0, -9], color: 0xf4a261, npc: '阿明', role: '市集老闆', hair: '#4a2c18', shirt: '#e76f51', hat: '#e9c46a', style: 'merchant', lines: { morning: '早晨呀小農夫！行完山路過嚟，幫我計清楚種子賬目啦。', evening: '黃昏收市前最忙！幫我盤點番茄同蘋果賬目。', night: '星光夜市開檔喇！烤粟米同暖茶幫我算準找續。' } },
+  { level: 2, title: '第 2 關：村口巴士站', short: '第2關 巴士站', pos: [13, 0, -9], color: 0x4ea8de, npc: '陳伯', role: '站長', hair: '#e9ecef', shirt: '#2b6cb0', hat: '#1d3557', style: 'elder', lines: { morning: '村口班車就嚟埋站，幫我算準平分禮盒同班次！', evening: '傍晚尾班車就到，對一對薯仔粟米分袋。', night: '夜班車燈火通明，曲奇糖果裝袋靠你計準！' } },
+  { level: 3, title: '第 3 關：士多啤梨果田', short: '第3關 果田', pos: [-12, 0, 10], color: 0xe63946, npc: '小慧', role: '果園農婦', hair: '#5c2d91', shirt: '#52b788', hat: '#f4a261', style: 'bun', lines: { morning: '士多啤梨熟晒喇！圍欄同收成分數靠你。', evening: '日落裝彩燈繩同淋水，幫我計埋剩幾多缸。', night: '夜露花喺月光下好靚，算埋夜光園周界。' } },
+  { level: 4, title: '第 4 關：牧場牛棚', short: '第4關 牧場', pos: [12, 0, 10], color: 0xffbe0b, npc: '阿強', role: '牧場管家', hair: '#2b2d42', shirt: '#8d5524', hat: '#d4a373', style: 'vest', lines: { morning: '羊仔同牛牛啱啱開餐，對一對時間表！', evening: '黃昏趕羊返棚要計準時間同新圍網。', night: '夜巡牧場要打醒精神，電線長度唔好錯。' } },
   { level: 5, title: 'Boss 關：豐收祭典', short: 'Boss 祭典', pos: [0, 0, 0], color: 0xc77dff, npc: '長老', role: '祭典村長', hair: '#f8f9fa', shirt: '#6a4c93', hat: '#ffd166', style: 'chief', lines: { morning: '解開噴泉同燈飾密碼，全村就會亮起星光。', evening: '日落彩旗同鐘樓即將同步，迎來晚會！', night: '深夜煙花同燈塔交錯閃耀，挑戰數感大師！' } }
 ];
 
-const FARMHOUSE_POS = [0, 0, -24];
+const FARMHOUSE_POS = [0, 0, -16];
+function getTerrainHeight(x, z) {
+  const r = Math.hypot(x, z);
+  const hill1 = Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 48) * 2.2;
+  const hill2 = Math.exp(-((x - 13) ** 2 + (z + 9) ** 2) / 52) * 2.6;
+  const hill3 = Math.exp(-((x + 12) ** 2 + (z - 10) ** 2) / 44) * 1.6;
+  const hill4 = Math.exp(-((x - 12) ** 2 + (z - 10) ** 2) / 50) * 2.0;
+  const ridge = Math.sin(x * 0.14) * Math.cos(z * 0.14) * 0.65 * Math.min(1, r / 18);
+  return hill1 + hill2 + hill3 + hill4 + ridge;
+}
+
 const state = { score: 0, coins: 0, streak: 0, maxStreak: 0, elapsed: 0, vehicle: 'walk', manualTOD: null, records: {}, wrongQueue: [], ownedPets: [], currentStation: null, activeQuestion: null, qAttempts: 0 };
 try {
   const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -270,16 +348,7 @@ function makeGrassTexture() {
     ctx.fillStyle = i % 3 === 0 ? 'rgba(130,195,90,0.38)' : 'rgba(55,110,42,0.32)';
     ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
   }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); return t;
-}
-function makeDirtTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d'); ctx.fillStyle = '#c29b6c'; ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2200; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(160,120,75,0.4)' : 'rgba(220,190,145,0.35)';
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
-  }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 2); return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 12); return t;
 }
 function makeSignTexture(text, bg) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 140;
@@ -290,7 +359,7 @@ function makeSignTexture(text, bg) {
   return new THREE.CanvasTexture(c);
 }
 
-const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xcde8f7, 0.0085);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xcde8f7, 0.011);
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 320);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -299,121 +368,126 @@ document.getElementById('canvas-wrap').appendChild(renderer.domElement);
 const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x567d46, 0.9); scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.45); sunLight.castShadow = true; scene.add(sunLight);
 
-const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(4.5, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffe066 })); scene.add(sunMesh);
-const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0xf4f7ff })); scene.add(moonMesh);
+const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffe066 })); scene.add(sunMesh);
+const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(3.0, 20, 20), new THREE.MeshBasicMaterial({ color: 0xf4f7ff })); scene.add(moonMesh);
 const starPos = [];
-for (let i = 0; i < 180; i++) {
-  const th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.42, r = 135;
+for (let i = 0; i < 160; i++) {
+  const th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.42, r = 115;
   starPos.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) + 12, r * Math.sin(ph) * Math.sin(th));
 }
 const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, transparent: true, opacity: 0 });
+const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, transparent: true, opacity: 0 });
 scene.add(new THREE.Points(starGeo, starMat));
 
 const clouds = [];
-for (let i = 0; i < 9; i++) {
+for (let i = 0; i < 8; i++) {
   const cg = new THREE.Group();
   for (let j = 0; j < 3; j++) {
-    const p = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }));
-    p.position.set(j * 3 - 3, Math.random() * 0.8, 0); p.scale.y = 0.65; cg.add(p);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }));
+    p.position.set(j * 2.6 - 2.6, Math.random() * 0.7, 0); p.scale.y = 0.65; cg.add(p);
   }
-  cg.position.set(-70 + Math.random() * 140, 28 + Math.random() * 12, -65 + Math.random() * 130);
+  cg.position.set(-45 + Math.random() * 90, 22 + Math.random() * 9, -45 + Math.random() * 90);
   clouds.push(cg); scene.add(cg);
 }
 
+// Compact hilly terrain (64x64)
 const grassTex = makeGrassTexture();
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.12, roughness: 0.95 }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-const dirtMat = new THREE.MeshStandardMaterial({ map: makeDirtTexture(), roughness: 0.92 });
-const roadH = new THREE.Mesh(new THREE.PlaneGeometry(66, 5.2), dirtMat); roadH.rotation.x = -Math.PI / 2; roadH.position.y = 0.03; scene.add(roadH);
-const roadV = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 62), dirtMat); roadV.rotation.x = -Math.PI / 2; roadV.position.y = 0.03; scene.add(roadV);
+const groundGeo = new THREE.PlaneGeometry(64, 64, 64, 64);
+groundGeo.rotateX(-Math.PI / 2);
+const posAttr = groundGeo.attributes.position;
+for (let i = 0; i < posAttr.count; i++) {
+  const x = posAttr.getX(i), z = posAttr.getZ(i);
+  posAttr.setY(i, getTerrainHeight(x, z));
+}
+groundGeo.computeVertexNormals();
+const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.14, roughness: 0.95 }));
+ground.receiveShadow = true; scene.add(ground);
 
 const hillMat = new THREE.MeshStandardMaterial({ color: 0x4b7f52, roughness: 1 });
-for (let i = 0; i < 12; i++) {
-  const a = (i / 12) * Math.PI * 2;
-  const h = new THREE.Mesh(new THREE.ConeGeometry(16 + (i % 3) * 5, 18 + (i % 2) * 8, 8), hillMat);
-  h.position.set(Math.cos(a) * 62, 7, Math.sin(a) * 62); scene.add(h);
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2;
+  const h = new THREE.Mesh(new THREE.ConeGeometry(12 + (i % 3) * 4, 14 + (i % 2) * 6, 8), hillMat);
+  h.position.set(Math.cos(a) * 42, 5, Math.sin(a) * 42); scene.add(h);
 }
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37 }), leafMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.85 });
-[[-34,-28],[30,-30],[36,-22],[-36,24],[34,26],[-12,-34],[14,-34],[-38,2],[38,0]].forEach(([x, z]) => {
+[[-22,-18],[22,-18],[24,14],[-24,14],[0,-26],[-18,0],[18,0]].forEach(([x, z]) => {
   const t = new THREE.Group();
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.4, 8), trunkMat); tr.position.y = 1.2;
-  const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 0), leafMat); cr.position.y = 3.5;
-  t.add(tr, cr); t.position.set(x, 0, z); scene.add(t);
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 2.2, 8), trunkMat); tr.position.y = 1.1;
+  const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), leafMat); cr.position.y = 3.2;
+  t.add(tr, cr); t.position.set(x, getTerrainHeight(x, z), z); scene.add(t);
 });
 
 const house = new THREE.Group();
-const walls = new THREE.Mesh(new THREE.BoxGeometry(9, 5.2, 7.2), new THREE.MeshStandardMaterial({ color: 0x9c6644 })); walls.position.y = 2.6;
-const roof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 3.8, 4), new THREE.MeshStandardMaterial({ color: 0x9b2226 })); roof.position.y = 7; roof.rotation.y = Math.PI / 4;
+const walls = new THREE.Mesh(new THREE.BoxGeometry(8, 4.6, 6.4), new THREE.MeshStandardMaterial({ color: 0x9c6644 })); walls.position.y = 2.3;
+const roof = new THREE.Mesh(new THREE.ConeGeometry(6.4, 3.4, 4), new THREE.MeshStandardMaterial({ color: 0x9b2226 })); roof.position.y = 6.2; roof.rotation.y = Math.PI / 4;
 const winMat = new THREE.MeshStandardMaterial({ color: 0xffe082, emissive: 0 });
-const win = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 0.25), winMat); win.position.set(0, 2.8, 3.65);
-const shopSign = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.3, 0.2), new THREE.MeshStandardMaterial({ map: makeSignTexture('農舍商店', '#6b4226') })); shopSign.position.set(0, 5.2, 3.7);
-house.add(walls, roof, win, shopSign); house.position.set(...FARMHOUSE_POS); scene.add(house);
+const win = new THREE.Mesh(new THREE.BoxGeometry(2, 1.4, 0.25), winMat); win.position.set(0, 2.5, 3.25);
+const shopSign = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.2, 0.2), new THREE.MeshStandardMaterial({ map: makeSignTexture('農舍商店', '#6b4226') })); shopSign.position.set(0, 4.7, 3.3);
+house.add(walls, roof, win, shopSign);
+house.position.set(FARMHOUSE_POS[0], getTerrainHeight(FARMHOUSE_POS[0], FARMHOUSE_POS[2]), FARMHOUSE_POS[2]);
+scene.add(house);
 
 const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3b0, emissive: 0 });
-[[-6,-6],[6,-6],[-6,6],[6,6]].forEach(([x, z]) => {
+[[-5,-5],[5,-5],[-5,5],[5,5]].forEach(([x, z]) => {
   const lp = new THREE.Group();
-  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 4.4), new THREE.MeshStandardMaterial({ color: 0x2b2d42 })); p.position.y = 2.2;
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.35), lampMat); b.position.y = 4.6;
-  lp.add(p, b); lp.position.set(x, 0, z); scene.add(lp);
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 4.0), new THREE.MeshStandardMaterial({ color: 0x2b2d42 })); p.position.y = 2.0;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.32), lampMat); b.position.y = 4.2;
+  lp.add(p, b); lp.position.set(x, getTerrainHeight(x, z), z); scene.add(lp);
 });
 
-const bed = new THREE.Mesh(new THREE.BoxGeometry(11, 0.25, 11), new THREE.MeshStandardMaterial({ color: 0x6f4518 })); bed.position.set(-20, 0.12, 16); scene.add(bed);
-for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-  const berry = r < 2;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(berry ? 0.42 : 0.68, 12, 12), new THREE.MeshStandardMaterial({ color: berry ? 0xe63946 : 0xf77f00 }));
-  m.position.set(-23.8 + c * 2.5, berry ? 0.45 : 0.62, 12.2 + r * 2.5); m.scale.y = berry ? 1 : 0.8; scene.add(m);
+const bedY = getTerrainHeight(-12, 10);
+const bed = new THREE.Mesh(new THREE.BoxGeometry(8, 0.25, 8), new THREE.MeshStandardMaterial({ color: 0x6f4518 }));
+bed.position.set(-12, bedY + 0.12, 10); scene.add(bed);
+for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+  const isBerry = r < 2;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(isBerry ? 0.36 : 0.56, 12, 12), new THREE.MeshStandardMaterial({ color: isBerry ? 0xe63946 : 0xf77f00 }));
+  m.position.set(-14.2 + c * 2.2, bedY + (isBerry ? 0.42 : 0.55), 7.8 + r * 2.2); scene.add(m);
 }
 
+// Sheep-style detailed models for all 16 pet types
 function createAnimalModel(type) {
   const g = new THREE.Group(), legs = [];
-  if (type === 'sheep') {
-    const wool = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.95 }), face = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.8 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.92, 14, 12), wool); body.scale.set(1.22, 0.9, 0.95); body.position.y = 1.02; body.castShadow = true;
-    const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), wool); p1.position.set(-0.52, 1.4, 0.22);
-    const p2 = p1.clone(); p2.position.set(0.42, 1.38, -0.2);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), face); head.scale.set(1.1, 0.95, 0.9); head.position.set(1.12, 1.12, 0);
-    const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 6), face); earL.rotation.z = Math.PI / 2.4; earL.position.set(1.0, 1.34, 0.34);
-    const earR = earL.clone(); earR.position.z = -0.34;
-    [[-0.52,0.4],[0.52,0.4],[-0.52,-0.4],[0.52,-0.4]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.7,8), face); l.position.set(lx,0.35,lz); g.add(l); legs.push(l); });
-    g.add(body, p1, p2, head, earL, earR);
-  } else if (type === 'cow') {
-    const white = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.7 }), spot = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.7 }), pink = new THREE.MeshStandardMaterial({ color: 0xf4a29e, roughness: 0.7 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.58, 1.25, 8, 12), white); torso.rotation.z = Math.PI / 2; torso.position.y = 1.18; torso.castShadow = true;
-    const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), spot); s1.position.set(-0.32, 1.4, 0.35);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.68), white); head.position.set(1.32, 1.52, 0);
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.58), pink); snout.position.set(1.66, 1.4, 0);
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0xe9c46a })); horn.position.set(1.3, 1.94, 0.22);
-    [[-0.65,0.4],[0.65,0.4],[-0.65,-0.4],[0.65,-0.4]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.1,0.82,8), white); l.position.set(lx,0.41,lz); g.add(l); legs.push(l); });
-    g.add(torso, s1, head, snout, horn);
-  } else if (type === 'pig') {
-    const pink = new THREE.MeshStandardMaterial({ color: 0xffb5c2, roughness: 0.75 }), snoutMat = new THREE.MeshStandardMaterial({ color: 0xff8fa3, roughness: 0.7 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.82, 14, 12), pink); body.scale.set(1.32, 0.92, 0.96); body.position.y = 0.88; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), pink); head.position.set(1.02, 0.98, 0);
-    const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.24, 12), snoutMat); snout.rotation.z = Math.PI / 2; snout.position.set(1.42, 0.94, 0);
-    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 6), snoutMat); earL.position.set(0.95, 1.38, 0.26);
-    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 6, 10), pink); tail.position.set(-1.12, 1.02, 0);
-    [[-0.5,0.36],[0.5,0.36],[-0.5,-0.36],[0.5,-0.36]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.09,0.52,8), pink); l.position.set(lx,0.26,lz); g.add(l); legs.push(l); });
-    g.add(body, head, snout, earL, tail);
-  } else {
-    const fur = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.75 }), cream = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.8 });
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.95, 8, 12), fur); body.rotation.z = Math.PI / 2; body.position.y = 0.85; body.castShadow = true;
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.44, 10, 10), cream); chest.position.set(0.55, 0.88, 0);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), fur); head.position.set(0.95, 1.25, 0);
-    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 5), fur); earL.position.set(0.92, 1.68, 0.24);
-    const earR = earL.clone(); earR.position.z = -0.24;
-    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 6, 12), cream); tail.position.set(-0.82, 1.18, 0);
-    [[-0.48,0.32],[0.48,0.32],[-0.48,-0.32],[0.48,-0.32]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.08,0.58,8), cream); l.position.set(lx,0.29,lz); g.add(l); legs.push(l); });
-    g.add(body, chest, head, earL, earR, tail);
-  }
+  const palette = {
+    sheep_white: [0xf6f4ee, 0x3b2f2f], sheep_black: [0xe9ecef, 0x212529], sheep_gold: [0xffd166, 0x5c3317],
+    cow_spot: [0xf8f9fa, 0x2b2d42], cow_dairy: [0xffffff, 0x1d3557], cow_brown: [0x9c6644, 0x3b2314],
+    pig_pink: [0xffb5c2, 0xff8fa3], pig_spot: [0xffccd5, 0x6c584c],
+    dog_shiba: [0xd9822b, 0xfff3d6], dog_corgi: [0xe09f3e, 0xffffff],
+    cat_calico: [0xf8f9fa, 0xe76f51], cat_ginger: [0xf4a261, 0xd97706],
+    rabbit: [0xf1faee, 0xffb5c2], duck: [0xffbe0b, 0xfb8500],
+    deer: [0xb07d62, 0xfff3d6], fox: [0xe76f51, 0xfff3d6]
+  };
+  const [bodyCol, faceCol] = palette[type] || [0xf6f4ee, 0x3b2f2f];
+  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.92 });
+  const faceMat = new THREE.MeshStandardMaterial({ color: faceCol, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.88, 14, 12), bodyMat);
+  body.scale.set(1.22, 0.9, 0.94); body.position.y = 0.98; body.castShadow = true;
+  const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), bodyMat); puff1.position.set(-0.46, 1.34, 0.2);
+  const puff2 = puff1.clone(); puff2.position.set(0.38, 1.32, -0.2);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), faceMat);
+  head.scale.set(1.1, 0.95, 0.9); head.position.set(1.06, 1.08, 0);
+  const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 6), faceMat);
+  earL.rotation.z = type === 'rabbit' ? 0.1 : Math.PI / 2.4;
+  earL.position.set(0.96, type === 'rabbit' ? 1.56 : 1.3, 0.28);
+  const earR = earL.clone(); earR.position.z = -0.28;
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), bodyMat); tail.position.set(-1.05, 1.15, 0);
+  [[-0.5,0.38],[0.5,0.38],[-0.5,-0.38],[0.5,-0.38]].forEach(([lx, lz]) => {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.65, 8), faceMat);
+    l.position.set(lx, 0.32, lz); g.add(l); legs.push(l);
+  });
+  g.add(body, puff1, puff2, head, earL, earR, tail);
   g.userData.legs = legs; return g;
 }
 
-const sheepList = [];
-for (let i = 0; i < 3; i++) { const s = createAnimalModel('sheep'); s.userData.baseX = 14 + (i % 2) * 4.5; s.userData.baseZ = 21 + Math.floor(i / 2) * 3.5; s.userData.phase = i * 1.4; s.position.set(s.userData.baseX, 0, s.userData.baseZ); sheepList.push(s); scene.add(s); }
-const cows = [];
-for (let i = 0; i < 2; i++) { const cow = createAnimalModel('cow'); cow.userData.baseX = 16 + i * 5.5; cow.userData.baseZ = 13.5; cow.userData.phase = i * 2.1; cow.position.set(cow.userData.baseX, 0, cow.userData.baseZ); cows.push(cow); scene.add(cow); }
+const ambientAnimals = [
+  { type: 'sheep_white', x: 11, z: 12 },
+  { type: 'sheep_gold', x: 14, z: 11 },
+  { type: 'cow_spot', x: 13, z: 7.5 }
+].map(cfg => {
+  const m = createAnimalModel(cfg.type);
+  m.position.set(cfg.x, getTerrainHeight(cfg.x, cfg.z), cfg.z);
+  m.userData.baseX = cfg.x; m.userData.baseZ = cfg.z; m.userData.phase = Math.random() * 6;
+  scene.add(m); return m;
+});
 
 function createNPCModel(st) {
   const npc = new THREE.Group();
@@ -442,14 +516,15 @@ function createNPCModel(st) {
 
 const labelsLayer = document.getElementById('labels-layer');
 const stationMeshes = STATIONS.map(st => {
+  const sy = getTerrainHeight(st.pos[0], st.pos[2]);
   const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.25, 28), new THREE.MeshStandardMaterial({ color: st.color, emissive: st.color, emissiveIntensity: 0.4 })); base.position.y = 0.14;
-  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 7.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.25, side: THREE.DoubleSide })); pillar.position.y = 3.6;
-  g.add(base, pillar); g.position.set(...st.pos); scene.add(g);
-  const npc = createNPCModel(st); npc.position.set(st.pos[0] + 2.4, 0, st.pos[2] + 0.5); scene.add(npc);
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.2, 0.18), new THREE.MeshStandardMaterial({ map: makeSignTexture(st.npc, '#5c3317') })); sign.position.set(st.pos[0], 3.3, st.pos[2] - 2.4); scene.add(sign);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.2, 0.25, 28), new THREE.MeshStandardMaterial({ color: st.color, emissive: st.color, emissiveIntensity: 0.4 })); base.position.y = 0.14;
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 6.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.25, side: THREE.DoubleSide })); pillar.position.y = 3.2;
+  g.add(base, pillar); g.position.set(st.pos[0], sy, st.pos[2]); scene.add(g);
+  const npc = createNPCModel(st); npc.position.set(st.pos[0] + 2.1, getTerrainHeight(st.pos[0] + 2.1, st.pos[2] + 0.4), st.pos[2] + 0.4); scene.add(npc);
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.1, 0.18), new THREE.MeshStandardMaterial({ map: makeSignTexture(st.npc, '#5c3317') })); sign.position.set(st.pos[0], sy + 3.0, st.pos[2] - 2.0); scene.add(sign);
   const label = document.createElement('div'); label.className = 'station-label'; labelsLayer.appendChild(label);
-  return { st, g, pillar, label };
+  return { st, g, pillar, sy, label };
 });
 
 const player = new THREE.Group(), farmer = new THREE.Group(), skinMat = new THREE.MeshStandardMaterial({ color: 0xffd1a9 });
@@ -467,24 +542,25 @@ const wF = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.08, 8, 20), new THREE.
 const wB = wF.clone(); wB.position.z = -0.85;
 const bar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0xc0c7cf, metalness: 0.8, roughness: 0.25 })); bar.position.set(0, 1.32, 0.78);
 bikeGroup.add(wF, wB, bar); bikeGroup.visible = false; player.add(bikeGroup);
-player.position.set(0, 0, 8); scene.add(player);
+player.position.set(0, getTerrainHeight(0, 6), 6); scene.add(player);
 
 const followerMeshes = [], trail = [];
 function rebuildFollowers() {
   followerMeshes.forEach(m => scene.remove(m)); followerMeshes.length = 0;
   state.ownedPets.forEach((t, i) => {
-    const m = createAnimalModel(t); m.scale.setScalar(0.78);
-    m.position.set(player.position.x, 0, player.position.z - (i + 1) * 2.2);
+    const m = createAnimalModel(t); m.scale.setScalar(0.72);
+    const zPos = player.position.z - (i + 1) * 1.9;
+    m.position.set(player.position.x, getTerrainHeight(player.position.x, zPos), zPos);
     scene.add(m); followerMeshes.push(m);
   });
 }
 rebuildFollowers();
 
-let yaw = 0.32, pitch = 0.5, dist = 28, dragging = false, px = 0, py = 0;
+let yaw = 0.32, pitch = 0.5, dist = 24, dragging = false, px = 0, py = 0;
 renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX < 160 && e.clientY > innerHeight - 160) return; dragging = true; px = e.clientX; py = e.clientY; });
 addEventListener('pointermove', e => { if (!dragging) return; yaw -= (e.clientX - px) * 0.008; pitch = Math.max(0.18, Math.min(1.25, pitch + (e.clientY - py) * 0.006)); px = e.clientX; py = e.clientY; });
 addEventListener('pointerup', () => dragging = false);
-renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(12, Math.min(48, dist + e.deltaY * 0.02)); }, { passive: false });
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(10, Math.min(42, dist + e.deltaY * 0.02)); }, { passive: false });
 
 const keys = {};
 addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
@@ -505,8 +581,8 @@ window.setVehicle = m => { state.vehicle = m; document.getElementById('v-walk').
 window.setTOD = m => { state.manualTOD = m; applyTOD(m === 'morning' ? 0.18 : m === 'evening' ? 0.56 : 0.86); };
 function applyTOD(p) {
   const a = p * Math.PI * 2 - Math.PI * 0.15;
-  sunMesh.position.set(Math.cos(a) * 85, Math.sin(a) * 65 + 10, -40);
-  moonMesh.position.set(-Math.cos(a) * 85, -Math.sin(a) * 65 + 10, -40);
+  sunMesh.position.set(Math.cos(a) * 75, Math.sin(a) * 58 + 10, -35);
+  moonMesh.position.set(-Math.cos(a) * 75, -Math.sin(a) * 58 + 10, -35);
   sunLight.position.copy(sunMesh.position);
   let sky, fog, glow, label;
   if (p < 0.45) { sky = 0x87ceeb; fog = 0xcde8f7; glow = 0; starMat.opacity = 0; label = '☀️ 早晨'; }
@@ -519,19 +595,19 @@ function applyTOD(p) {
   lampMat.emissive.setHex(glow > 0.3 ? 0xffe066 : 0); lampMat.emissiveIntensity = glow;
 }
 
-const getNearestStation = () => STATIONS.find(s => Math.hypot(player.position.x - s.pos[0], player.position.z - s.pos[2]) < 5.8) || null;
-const nearFarmhouse = () => Math.hypot(player.position.x - FARMHOUSE_POS[0], player.position.z - FARMHOUSE_POS[2]) < 8.5;
+const getNearestStation = () => STATIONS.find(s => Math.hypot(player.position.x - s.pos[0], player.position.z - s.pos[2]) < 5.2) || null;
+const nearFarmhouse = () => Math.hypot(player.position.x - FARMHOUSE_POS[0], player.position.z - FARMHOUSE_POS[2]) < 7.5;
 
 window.openShop = () => {
   document.getElementById('shop-coins').textContent = state.coins;
   const g = document.getElementById('shop-grid'); g.innerHTML = '';
   PET_CATALOG.forEach(p => {
-    const owned = state.ownedPets.includes(p.id);
+    const count = state.ownedPets.filter(id => id === p.id).length;
     const c = document.createElement('div'); c.className = 'shop-card';
-    c.innerHTML = `<strong>${p.name}</strong><span style="font-size:13px;">${p.desc}</span><span>🪙 ${p.price}</span>`;
-    const b = document.createElement('button'); b.className = owned ? '' : 'primary';
-    b.textContent = owned ? '✅ 已跟隨' : (state.coins >= p.price ? '購買並帶走' : '金幣不足');
-    b.disabled = owned || state.coins < p.price;
+    c.innerHTML = `<strong>${p.name}</strong><span style="font-size:13px;">${p.desc}</span><span>🪙 ${p.price}｜已擁有：${count} 隻</span>`;
+    const b = document.createElement('button'); b.className = 'primary';
+    b.textContent = state.coins >= p.price ? '再買一隻' : '金幣不足';
+    b.disabled = state.coins < p.price;
     b.onclick = () => { state.coins -= p.price; state.ownedPets.push(p.id); rebuildFollowers(); saveState(); updateHUD(); openShop(); };
     c.appendChild(b); g.appendChild(c);
   });
@@ -541,7 +617,7 @@ window.closeShop = () => document.getElementById('shop-modal').classList.remove(
 
 window.tryInteract = () => {
   if (nearFarmhouse() && !getNearestStation()) { openShop(); return; }
-  const st = getNearestStation(); if (!st) { alert('請行近 NPC 地標或紅磚農舍！'); return; }
+  const st = getNearestStation(); if (!st) { alert('請行山路搵 NPC 地標，或行近紅磚農舍開商店！'); return; }
   state.currentStation = st; const tod = getCurrentTOD();
   document.getElementById('dlg-name').textContent = `${st.npc}（${st.role}）`;
   document.getElementById('dlg-text').textContent = st.lines[tod];
@@ -579,7 +655,7 @@ function checkAnswer(idx, btn) {
   if (idx === q.ans) {
     btn.classList.add('correct'); all.forEach(b => b.disabled = true);
     const gained = Math.round((state.qAttempts === 1 ? 100 : 70) * (++state.streak >= 3 ? 1.2 : 1));
-    const coins = state.qAttempts === 1 ? 60 : 40;
+    const coins = state.qAttempts === 1 ? 65 : 45;
     state.score += gained; state.coins += coins; state.maxStreak = Math.max(state.maxStreak, state.streak);
     state.records[q.id] = { correct: true, attempts: state.qAttempts };
     state.wrongQueue = state.wrongQueue.filter(id => id !== q.id);
@@ -619,7 +695,7 @@ window.buildFracGrid = n => {
 window.clearFracGrid = () => document.querySelectorAll('.frac-cell').forEach(c => c.classList.remove('filled'));
 buildFracGrid(7);
 
-window.openSummary = () => { const done = Object.values(state.records).filter(r => r.correct).length; document.getElementById('sum-content').innerHTML = `<p>總分：${state.score}｜金幣：${state.coins}｜動物：${state.ownedPets.length} 隻｜完成：${done}/39</p><p>錯題：${state.wrongQueue.join(', ') || '無'}</p>`; document.getElementById('sum-modal').classList.add('open'); };
+window.openSummary = () => { const done = Object.values(state.records).filter(r => r.correct).length; document.getElementById('sum-content').innerHTML = `<p>總分：${state.score}｜金幣：${state.coins}｜跟隨動物：${state.ownedPets.length} 隻｜完成：${done}/39</p><p>錯題：${state.wrongQueue.join(', ') || '無'}</p>`; document.getElementById('sum-modal').classList.add('open'); };
 window.closeSummary = () => document.getElementById('sum-modal').classList.remove('open');
 window.retryWrongQuestions = () => { closeSummary(); if (!state.wrongQueue.length) return alert('冇錯題！'); openQuestionStage(QUESTIONS.find(q => q.id === state.wrongQueue[0]), null); };
 window.exportCSV = () => {
@@ -640,39 +716,51 @@ function animate(now) {
   const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0'), s = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
   document.getElementById('hud-time').textContent = `${m}:${s}`;
   if (!state.manualTOD) applyTOD((state.elapsed % 150) / 150);
-  clouds.forEach(c => { c.position.x += dt * 1.4; if (c.position.x > 80) c.position.x = -80; });
+  clouds.forEach(c => { c.position.x += dt * 1.4; if (c.position.x > 55) c.position.x = -55; });
 
   let mx = joyVec.x, mz = joyVec.y;
   if (keys['w'] || keys['arrowup']) mz -= 1; if (keys['s'] || keys['arrowdown']) mz += 1;
   if (keys['a'] || keys['arrowleft']) mx -= 1; if (keys['d'] || keys['arrowright']) mx += 1;
   const len = Math.hypot(mx, mz);
   if (len > 0.05) {
-    const spd = state.vehicle === 'bike' ? 12 : 7.5, nx = mx / Math.max(1, len), nz = mz / Math.max(1, len);
-    player.position.x = Math.max(-44, Math.min(44, player.position.x + nx * spd * dt));
-    player.position.z = Math.max(-44, Math.min(44, player.position.z + nz * spd * dt));
+    const spd = state.vehicle === 'bike' ? 11 : 7.2, nx = mx / Math.max(1, len), nz = mz / Math.max(1, len);
+    player.position.x = Math.max(-28, Math.min(28, player.position.x + nx * spd * dt));
+    player.position.z = Math.max(-28, Math.min(28, player.position.z + nz * spd * dt));
     player.rotation.y = Math.atan2(nx, nz);
     const sw = Math.sin(now * 0.012) * 0.55; legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw; armR.rotation.x = sw;
     const last = trail[0];
-    if (!last || Math.hypot(player.position.x - last.x, player.position.z - last.z) > 0.35) { trail.unshift({ x: player.position.x, z: player.position.z, y: player.rotation.y }); if (trail.length > 240) trail.pop(); }
+    if (!last || Math.hypot(player.position.x - last.x, player.position.z - last.z) > 0.35) { trail.unshift({ x: player.position.x, z: player.position.z, y: player.rotation.y }); if (trail.length > 420) trail.pop(); }
   } else { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = 0; }
+  player.position.y = getTerrainHeight(player.position.x, player.position.z);
 
   followerMeshes.forEach((mesh, idx) => {
-    const step = Math.min(trail.length - 1, (idx + 1) * 10);
-    if (step >= 0 && trail[step]) { mesh.position.x += (trail[step].x - mesh.position.x) * 0.14; mesh.position.z += (trail[step].z - mesh.position.z) * 0.14; mesh.rotation.y = trail[step].y; }
+    const step = Math.min(trail.length - 1, (idx + 1) * 7);
+    if (step >= 0 && trail[step]) {
+      mesh.position.x += (trail[step].x - mesh.position.x) * 0.16;
+      mesh.position.z += (trail[step].z - mesh.position.z) * 0.16;
+      mesh.rotation.y = trail[step].y;
+    }
+    mesh.position.y = getTerrainHeight(mesh.position.x, mesh.position.z);
     mesh.userData.legs?.forEach((lg, i) => { lg.rotation.z = Math.sin(now * 0.01 + i + idx) * 0.22; });
   });
-  sheepList.forEach(s => { const t = now * 0.0014 + s.userData.phase; s.position.x = s.userData.baseX + Math.sin(t) * 1.8; s.position.z = s.userData.baseZ + Math.cos(t * 0.6) * 0.9; s.userData.legs?.forEach((lg, i) => { lg.rotation.z = Math.sin(now * 0.01 + i) * 0.25; }); });
-  cows.forEach(cow => { const t = now * 0.0008 + cow.userData.phase; cow.position.x = cow.userData.baseX + Math.sin(t) * 1.6; cow.userData.legs?.forEach((lg, i) => { lg.rotation.z = Math.sin(now * 0.006 + i) * 0.18; }); });
+
+  ambientAnimals.forEach(a => {
+    const t = now * 0.0012 + a.userData.phase;
+    a.position.x = a.userData.baseX + Math.sin(t) * 1.3;
+    a.position.z = a.userData.baseZ + Math.cos(t * 0.7) * 0.8;
+    a.position.y = getTerrainHeight(a.position.x, a.position.z);
+    a.userData.legs?.forEach((lg, i) => { lg.rotation.z = Math.sin(now * 0.008 + i) * 0.2; });
+  });
   stationMeshes.forEach(({ pillar }, i) => { pillar.rotation.y += dt * (0.8 + i * 0.12); });
 
   const near = getNearestStation();
-  document.getElementById('interact-hint').textContent = near ? `💬 靠近「${near.npc}」` : (nearFarmhouse() ? '🏠 靠近農舍商店' : '拖曳 360° 旋轉｜行近 NPC 或農舍互動');
+  document.getElementById('interact-hint').textContent = near ? `💬 靠近「${near.npc}」` : (nearFarmhouse() ? '🏠 靠近農舍商店' : '拖曳 360° 旋轉｜行山路搵 NPC 或農舍買動物');
   camera.position.set(player.position.x + dist * Math.sin(yaw) * Math.cos(pitch), player.position.y + dist * Math.sin(pitch), player.position.z + dist * Math.cos(yaw) * Math.cos(pitch));
-  camera.lookAt(player.position.x, 1.8, player.position.z);
+  camera.lookAt(player.position.x, player.position.y + 1.8, player.position.z);
   renderer.render(scene, camera);
 
-  stationMeshes.forEach(({ g, label }) => {
-    const v = new THREE.Vector3(g.position.x, 6.2, g.position.z).project(camera);
+  stationMeshes.forEach(({ sy, g, label }) => {
+    const v = new THREE.Vector3(g.position.x, sy + 5.6, g.position.z).project(camera);
     if (v.z > 1) { label.style.display = 'none'; return; }
     label.style.display = 'block'; label.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`; label.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`;
   });
